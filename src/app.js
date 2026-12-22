@@ -489,8 +489,8 @@ function project() {
 }
 const compact = matchMedia("(max-width: 900px)");
 function placeLinks() {
-  if (compact.matches) $("#source").before($("#slashLinks"));
-  else $("#caption").append($("#slashLinks"));
+  if (compact.matches) $("#source").before($("#studyLinks"));
+  else $("#caption").append($("#studyLinks"));
 }
 compact.addEventListener("change", placeLinks);
 placeLinks();
@@ -504,25 +504,29 @@ async function select(key) {
   bike = null;
   dirty = true;
   const big = key === "enduro", slash = key.startsWith("slash");
-  const idler = key === "slash-idler";
-  $("#slashLinks").hidden = !slash;
-  $("#variant").href = idler ? "#slash" : "#slash-idler";
+  const idler = key.endsWith("-idler");
+  const base = key.split("-")[0], nomad = base === "nomad";
+  $("#analysis").href = base + ".html";
+  $("#studyLinks").hidden = !slash && !nomad;
+  $("#variant").href = "#" + base + (idler ? "" : "-idler");
   $("#variant").textContent = idler ? "切回原车" : "试用小导轮";
   model = key;
   $$("[data-bike]").forEach((b) =>
-    b.setAttribute("aria-pressed", b.dataset.bike === (slash ? "slash" : key)),
+    b.setAttribute("aria-pressed", b.dataset.bike === base),
   );
-  $("#title").textContent = idler ? "SLASH · IDLER" : slash ? "TREK SLASH" : big ? "S-WORKS ENDURO" : "SANDSTONE";
-  $("#specs").innerHTML = slash
+  $("#title").textContent = nomad ? (idler ? "NOMAD · IDLER" : "NOMAD 90") : idler ? "SLASH · IDLER" : slash ? "TREK SLASH" : big ? "S-WORKS ENDURO" : "SANDSTONE";
+  $("#specs").innerHTML = nomad
+    ? "29″ / 27.5″ <b></b> VPP 双短连杆 <b></b> 32T × 28T"
+    : slash
     ? "29″ / 29″ <b></b> ABP 四连杆 <b></b> 30T × 28T"
     : big
     ? "29″ / 29″ <b></b> 六连杆悬挂 <b></b> 30T × 36T"
     : "29″ / 27.5″ <b></b> 单转点悬挂 <b></b> 30T × 28T";
   $("#source").href =
     "https://github.com/khakhasshi/" +
-    (slash ? "Slash" : big ? "Enduro" : "Sandstone") +
+    (nomad ? "Nomad" : slash ? "Slash" : big ? "Enduro" : "Sandstone") +
     "/releases/latest";
-  setup(big || slash ? 170 : 135, slash ? 160 : big ? 170 : 100);
+  setup(big || slash || nomad ? 170 : 135, slash ? 160 : big || nomad ? 170 : 100);
   drawUI();
   load.hidden = false;
   $("#load span").hidden = false;
@@ -600,7 +604,7 @@ function frame(t) {
       );
       if (step.elapsed >= 0.3) step = null;
     } else if (state.mode === "pedal") state.crank += state.rpm * 6 * dt;
-    else state.coast += (state.rpm * 6 * dt * 30) / bike.data.teeth[1];
+    else state.coast += (state.rpm * 6 * dt * bike.data.teeth[0]) / bike.data.teeth[1];
     change();
   }
   if (dirty) {
@@ -614,7 +618,7 @@ resize();
 shot("all", true);
 function fromHash() {
   const key = location.hash.slice(1);
-  const next = ["sandstone", "slash", "slash-idler"].includes(key) ? key : "enduro";
+  const next = ["sandstone", "slash", "slash-idler", "nomad", "nomad-idler"].includes(key) ? key : "enduro";
   if (model !== next) select(next);
 }
 window.addEventListener("hashchange", fromHash);

@@ -7,8 +7,8 @@ export function mechanism(data) {
     axis = V(...data.axis).normalize();
   const big = data.rear !== 100,
     slash = data.rear === 160,
-    frontRadius = big ? 373 : 375,
-    rearRadius = big ? 373 : 345;
+    frontRadius = data.frontRadius ?? (big ? 373 : 375),
+    rearRadius = data.rearRadius ?? (big ? 373 : 345);
   for (const [name, node] of Object.entries(data.nodes)) {
     const part = (groups[name] = new T.Group());
     part.name = name;
@@ -17,7 +17,7 @@ export function mechanism(data) {
   for (const [name, { parent }] of Object.entries(data.nodes))
     if (parent) groups[parent].add(groups[name]);
   const { Pitch, Headset, Slider, Front, Rear, Cassette } = groups;
-  const crank = groups["Crank 30T"],
+  const chainring = data.teeth[0], crank = groups["Crank " + chainring + "T"],
     guide = groups["Guide " + data.teeth[2] + "T"],
     pulley = groups["Tension " + data.teeth[3] + "T"];
   const order = data.order ?? [0, 1, 2, 3];
@@ -33,7 +33,7 @@ export function mechanism(data) {
       row[field] = a[field] + (b[field] - a[field]) * (rear - lower);
     const angle = steer * rad,
       turn = crankDeg * rad,
-      spin = (turn * 30) / data.teeth[1];
+      spin = (turn * chainring) / data.teeth[1];
     for (const name in groups)
       if (name in row) groups[name].rotation.y = row[name];
     Headset.quaternion.setFromAxisAngle(axis, angle);
@@ -50,7 +50,7 @@ export function mechanism(data) {
       frontRadius -
       rearRadius +
       rearRadius *
-        (Math.sqrt(1 - (slash ? 0.191844 : big ? 0.1998 : 0.210681) * Math.sin(angle) ** 2) - 1);
+        (Math.sqrt(1 - (data.lean ?? (slash ? 0.191844 : big ? 0.1998 : 0.210681)) * Math.sin(angle) ** 2) - 1);
     const pitch = ground ? Math.atan2(dz, dx) - Math.asin(h / span) : 0;
     Pitch.rotation.y = pitch;
     Pitch.position.z = ground
@@ -59,14 +59,14 @@ export function mechanism(data) {
     crank.rotation.y = turn;
     groups.R.rotation.y = groups.L.rotation.y = -turn - pitch;
     Cassette.rotation.y += spin;
-    if (groups.Idler) groups.Idler.rotation.y += turn * 30 / data.teeth[4];
-    guide.rotation.y -= (turn * 30) / data.teeth[2];
-    pulley.rotation.y += (turn * 30) / data.teeth[3];
+    if (groups.Idler) groups.Idler.rotation.y += turn * chainring / data.teeth[4];
+    guide.rotation.y -= (turn * chainring) / data.teeth[2];
+    pulley.rotation.y += (turn * chainring) / data.teeth[3];
     Rear.rotation.y += spin + coastDeg * rad;
     Front.rotation.y =
       ((row.spin + spin + coastDeg * rad) * rearRadius +
         span -
-        (slash ? 1217 : big ? 1258 : 1280.351513)) /
+        (data.wheelbase ?? (slash ? 1217 : big ? 1258 : 1280.351513))) /
       frontRadius;
     // Arc lengths use tooth pitches. Tangent runs include lateral chainline offsets.
     function circle(p, k, x) {
@@ -79,7 +79,7 @@ export function mechanism(data) {
         row["z" + k] + data.radii[k] * Math.sin(t),
       );
     }
-    const phase = row.phase - (30 * turn) / tau;
+    const phase = row.phase - (chainring * turn) / tau;
     for (let i = 0; i < pins.length; i++) {
       const x = T.MathUtils.euclideanModulo(i + phase, data.count);
       let ix = order.length - 1;

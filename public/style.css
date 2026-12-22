@@ -858,12 +858,32 @@ body.expanded {
   #models i { display: none; }
 }
 
-#slashLinks { margin-top: 9px; pointer-events: auto; font-size: 12px; font-weight: 600; }
-#slashLinks a { color: #b9311b; margin-right: 14px; text-underline-offset: 3px; }
-#slashLinks a:hover { text-decoration: underline; }
+#studyLinks { margin-top: 9px; pointer-events: auto; font-size: 12px; font-weight: 600; }
+#studyLinks a { color: #b9311b; margin-right: 14px; text-underline-offset: 3px; }
+#studyLinks a:hover { text-decoration: underline; }
 @media (max-width: 620px) {
-  #slashLinks { margin-top: 6px; font-size: 11px; }
+  #studyLinks { margin-top: 6px; font-size: 11px; }
 }
-#slashLinks:not([hidden]) { display: flex; gap: 14px; align-items: center; white-space: nowrap; }
-#slashLinks a { margin: 0; }
-#controls #slashLinks { justify-content: center; margin: 0; font-size: 13px; }
+#studyLinks:not([hidden]) { display: flex; gap: 14px; align-items: center; white-space: nowrap; }
+#studyLinks a { margin: 0; }
+#controls #studyLinks { justify-content: center; margin: 0; font-size: 13px; }
+
+#models button[data-bike="nomad"] i {
+  background: linear-gradient(135deg, #27282b 54%, #e8f226 54%);
+}
+#models button { white-space: nowrap; }
+@media (min-width: 901px) and (max-width: 1170px) {
+  #models button { padding-inline: 12px; }
+}
+@media (min-width: 621px) and (max-width: 900px) {
+  #models button { padding-inline: 6px; gap: 4px; font-size: 11px; }
+  #models i { display: none; }
+  .brand { font-size: 19px; }
+  .brand img { width: 24px; }
+}
+@media (max-width: 620px) {
+  #models button { padding-inline: 2px; font-size: clamp(10px, 2.75vw, 12px); gap: 4px; }
+}
+@media (max-width: 413px) {
+  #models i { display: none; }
+}

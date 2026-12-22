@@ -4,7 +4,7 @@ from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
 if '--' not in sys.argv:
     exe=os.getenv('BLENDER') or shutil.which('blender') or '/Applications/Blender.app/Contents/MacOS/Blender'
-    for scene in ['Enduro/SWorks_Enduro.blend','Sandstone/Sandstone_Rig.blend','Slash/Slash_Rig.blend','Slash/Slash_Idler.blend']:
+    for scene in ['Enduro/SWorks_Enduro.blend','Sandstone/Sandstone_Rig.blend','Slash/Slash_Rig.blend','Slash/Slash_Idler.blend','Nomad/Nomad_Rig.blend','Nomad/Nomad_Idler.blend']:
         subprocess.run([exe,'-b','--factory-startup','--disable-autoexec',ROOT.parent/scene,
             '--python-exit-code','1','-P',__file__,'--'],check=True)
     subprocess.run(['node','tools/pack.mjs'],cwd=ROOT,check=True)
@@ -16,9 +16,9 @@ src=Path(bpy.data.filepath).parent
 sys.path.insert(0,str(src))
 import mechanics as M
 key=src.name.lower()
-if Path(bpy.data.filepath).stem=='Slash_Idler':
+if Path(bpy.data.filepath).stem.endswith('_Idler'):
     M.idler()
-    key='slash-idler'
+    key+='-idler'
 enduro=key=='enduro'
 out=ROOT/'.work'/key
 out.mkdir(parents=True,exist_ok=True)
@@ -40,8 +40,10 @@ nodes={label(o):dict(parent=label(o.parent),position=list(o.location)) for o in 
 masters=['Inner plate','Outer plate','Quick link']
 data=dict(nodes=nodes,teeth=M.teeth,radii=M.radii,lateral=M.lateral,sense=M.sense,count=M.N,
     axis=list(obj('STEER ').rotation_axis_angle[1:]),fork=135 if key=='sandstone' else 170,
-    rear=170 if enduro else 160 if key.startswith('slash') else 100,meshes=[],rows=[],cables=[])
-if key.startswith('slash'):data['order']=M.order
+    rear=170 if enduro or key.startswith("nomad") else 160 if key.startswith('slash') else 100,meshes=[],rows=[],cables=[])
+if key.startswith(('slash','nomad')):data['order']=M.order
+if key.startswith('nomad'):
+    data.update(frontRadius=373,rearRadius=354,wheelbase=1270.142118,lean=0.19909248)
 dg=bpy.context.evaluated_depsgraph_get()
 def attr(seq,prop,size,dtype=np.float32):
     a=np.empty(len(seq)*size,dtype)
@@ -91,7 +93,7 @@ print(key,data['meshes'],flush=True)
 # Record exact native joint rotations and the four sprocket tangencies.
 for z in range(data['rear']+1):
     pose(z)
-    row={label(o):o.rotation_euler.y for o in pivots if label(o) not in ('Pitch','Headset','Slider','Front','R','L','Crank 30T')}
+    row={label(o):o.rotation_euler.y for o in pivots if label(o) not in ('Pitch','Headset','Slider','Front','R','L','Crank 30T','Crank 32T')}
     row.update(phase=transfer['phase'],spin=transfer['rear_spin'],stroke=fit['travel'])
     for i in range(len(M.teeth)):
         for field in 'xzasbd':row[field+str(i)]=fit[field+str(i)]
