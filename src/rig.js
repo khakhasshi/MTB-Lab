@@ -5,7 +5,8 @@ const V = (...v) => new T.Vector3(...v);
 export function mechanism(data) {
   const groups = {},
     axis = V(...data.axis).normalize();
-  const big = data.rear === 170,
+  const big = data.rear !== 100,
+    slash = data.rear === 160,
     frontRadius = big ? 373 : 375,
     rearRadius = big ? 373 : 345;
   for (const [name, node] of Object.entries(data.nodes)) {
@@ -19,6 +20,7 @@ export function mechanism(data) {
   const crank = groups["Crank 30T"],
     guide = groups["Guide " + data.teeth[2] + "T"],
     pulley = groups["Tension " + data.teeth[3] + "T"];
+  const order = data.order ?? [0, 1, 2, 3];
   const pins = Array.from({ length: data.count }, () => V());
   const row = {},
     end = V(),
@@ -48,7 +50,7 @@ export function mechanism(data) {
       frontRadius -
       rearRadius +
       rearRadius *
-        (Math.sqrt(1 - (big ? 0.1998 : 0.210681) * Math.sin(angle) ** 2) - 1);
+        (Math.sqrt(1 - (slash ? 0.191844 : big ? 0.1998 : 0.210681) * Math.sin(angle) ** 2) - 1);
     const pitch = ground ? Math.atan2(dz, dx) - Math.asin(h / span) : 0;
     Pitch.rotation.y = pitch;
     Pitch.position.z = ground
@@ -57,13 +59,14 @@ export function mechanism(data) {
     crank.rotation.y = turn;
     groups.R.rotation.y = groups.L.rotation.y = -turn - pitch;
     Cassette.rotation.y += spin;
+    if (groups.Idler) groups.Idler.rotation.y += turn * 30 / data.teeth[4];
     guide.rotation.y -= (turn * 30) / data.teeth[2];
     pulley.rotation.y += (turn * 30) / data.teeth[3];
     Rear.rotation.y += spin + coastDeg * rad;
     Front.rotation.y =
       ((row.spin + spin + coastDeg * rad) * rearRadius +
         span -
-        (big ? 1258 : 1280.351513)) /
+        (slash ? 1217 : big ? 1258 : 1280.351513)) /
       frontRadius;
     // Arc lengths use tooth pitches. Tangent runs include lateral chainline offsets.
     function circle(p, k, x) {
@@ -79,9 +82,9 @@ export function mechanism(data) {
     const phase = row.phase - (30 * turn) / tau;
     for (let i = 0; i < pins.length; i++) {
       const x = T.MathUtils.euclideanModulo(i + phase, data.count);
-      let k = 3;
-      while (k > 0 && row["s" + k] > x) k--;
-      const j = (k + 1) % 4,
+      let ix = order.length - 1;
+      while (ix > 0 && row["s" + order[ix]] > x) ix--;
+      const k = order[ix], j = order[(ix + 1) % order.length],
         exit = row["b" + k];
       circle(pins[i], k, Math.min(x, exit));
       if (x > exit)

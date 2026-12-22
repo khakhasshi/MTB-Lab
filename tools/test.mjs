@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import { gunzipSync } from "node:zlib";
 import { mechanism } from "../src/rig.js";
-for (const key of ["enduro", "sandstone"]) {
+for (const key of ["enduro", "sandstone", "slash", "slash-idler"]) {
   const raw = gunzipSync(fs.readFileSync("public/models/" + key + ".bin"));
   const data = JSON.parse(raw.subarray(4, 4 + raw.readUInt32LE(0)));
   assert.equal(

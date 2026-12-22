@@ -5,6 +5,7 @@ Source code GPL-3.0-or-later. Third-party code and fonts retain their licenses b
 Original models by khakhasshi · CC BY 4.0 · https://creativecommons.org/licenses/by/4.0/
 https://github.com/khakhasshi/Enduro/tree/v1.0.0
 https://github.com/khakhasshi/Sandstone/tree/v1.0.0
+https://github.com/khakhasshi/Slash/tree/v1.0.0
 Modifications: evaluated and simplified meshes, quantized geometry, motion samples,
 reconstructed cable profiles, instanced chains and interactive web rendering.
 Third-party marks and logos excluded. Independent study, no brand affiliation.

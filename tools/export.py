@@ -4,7 +4,7 @@ from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
 if '--' not in sys.argv:
     exe=os.getenv('BLENDER') or shutil.which('blender') or '/Applications/Blender.app/Contents/MacOS/Blender'
-    for scene in ['Enduro/SWorks_Enduro.blend','Sandstone/Sandstone_Rig.blend']:
+    for scene in ['Enduro/SWorks_Enduro.blend','Sandstone/Sandstone_Rig.blend','Slash/Slash_Rig.blend','Slash/Slash_Idler.blend']:
         subprocess.run([exe,'-b','--factory-startup','--disable-autoexec',ROOT.parent/scene,
             '--python-exit-code','1','-P',__file__,'--'],check=True)
     subprocess.run(['node','tools/pack.mjs'],cwd=ROOT,check=True)
@@ -16,6 +16,9 @@ src=Path(bpy.data.filepath).parent
 sys.path.insert(0,str(src))
 import mechanics as M
 key=src.name.lower()
+if Path(bpy.data.filepath).stem=='Slash_Idler':
+    M.idler()
+    key='slash-idler'
 enduro=key=='enduro'
 out=ROOT/'.work'/key
 out.mkdir(parents=True,exist_ok=True)
@@ -36,8 +39,9 @@ def label(o):
 nodes={label(o):dict(parent=label(o.parent),position=list(o.location)) for o in pivots}
 masters=['Inner plate','Outer plate','Quick link']
 data=dict(nodes=nodes,teeth=M.teeth,radii=M.radii,lateral=M.lateral,sense=M.sense,count=M.N,
-    axis=list(obj('STEER ').rotation_axis_angle[1:]),fork=170 if enduro else 135,
-    rear=170 if enduro else 100,meshes=[],rows=[],cables=[])
+    axis=list(obj('STEER ').rotation_axis_angle[1:]),fork=135 if key=='sandstone' else 170,
+    rear=170 if enduro else 160 if key.startswith('slash') else 100,meshes=[],rows=[],cables=[])
+if key.startswith('slash'):data['order']=M.order
 dg=bpy.context.evaluated_depsgraph_get()
 def attr(seq,prop,size,dtype=np.float32):
     a=np.empty(len(seq)*size,dtype)
@@ -89,7 +93,7 @@ for z in range(data['rear']+1):
     pose(z)
     row={label(o):o.rotation_euler.y for o in pivots if label(o) not in ('Pitch','Headset','Slider','Front','R','L','Crank 30T')}
     row.update(phase=transfer['phase'],spin=transfer['rear_spin'],stroke=fit['travel'])
-    for i in range(4):
+    for i in range(len(M.teeth)):
         for field in 'xzasbd':row[field+str(i)]=fit[field+str(i)]
     data['rows'].append(row)
 # Evaluate the original hose curves without the circular profile. The viewer

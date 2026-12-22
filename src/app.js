@@ -487,6 +487,13 @@ function project() {
       "px)";
   });
 }
+const compact = matchMedia("(max-width: 900px)");
+function placeLinks() {
+  if (compact.matches) $("#source").before($("#slashLinks"));
+  else $("#caption").append($("#slashLinks"));
+}
+compact.addEventListener("change", placeLinks);
+placeLinks();
 let request = 0;
 async function select(key) {
   const id = ++request;
@@ -496,20 +503,26 @@ async function select(key) {
   if (bike) scene.remove(bike.root);
   bike = null;
   dirty = true;
-  const big = key === "enduro";
+  const big = key === "enduro", slash = key.startsWith("slash");
+  const idler = key === "slash-idler";
+  $("#slashLinks").hidden = !slash;
+  $("#variant").href = idler ? "#slash" : "#slash-idler";
+  $("#variant").textContent = idler ? "切回原车" : "试用小导轮";
   model = key;
   $$("[data-bike]").forEach((b) =>
-    b.setAttribute("aria-pressed", b.dataset.bike === key),
+    b.setAttribute("aria-pressed", b.dataset.bike === (slash ? "slash" : key)),
   );
-  $("#title").textContent = big ? "S-WORKS ENDURO" : "SANDSTONE";
-  $("#specs").innerHTML = big
+  $("#title").textContent = idler ? "SLASH · IDLER" : slash ? "TREK SLASH" : big ? "S-WORKS ENDURO" : "SANDSTONE";
+  $("#specs").innerHTML = slash
+    ? "29″ / 29″ <b></b> ABP 四连杆 <b></b> 30T × 28T"
+    : big
     ? "29″ / 29″ <b></b> 六连杆悬挂 <b></b> 30T × 36T"
     : "29″ / 27.5″ <b></b> 单转点悬挂 <b></b> 30T × 28T";
   $("#source").href =
     "https://github.com/khakhasshi/" +
-    (big ? "Enduro" : "Sandstone") +
+    (slash ? "Slash" : big ? "Enduro" : "Sandstone") +
     "/releases/latest";
-  setup(big ? 170 : 135, big ? 170 : 100);
+  setup(big || slash ? 170 : 135, slash ? 160 : big ? 170 : 100);
   drawUI();
   load.hidden = false;
   $("#load span").hidden = false;
@@ -599,5 +612,11 @@ function frame(t) {
 }
 resize();
 shot("all", true);
-select(location.hash === "#sandstone" ? "sandstone" : "enduro");
+function fromHash() {
+  const key = location.hash.slice(1);
+  const next = ["sandstone", "slash", "slash-idler"].includes(key) ? key : "enduro";
+  if (model !== next) select(next);
+}
+window.addEventListener("hashchange", fromHash);
+fromHash();
 requestAnimationFrame(frame);

@@ -9,7 +9,7 @@
     <title>MTB LAB · 山地车运动实验室</title>
     <meta
       name="description"
-      content="在浏览器中拆解山地车运动。交互控制 S-Works Enduro 与 Sandstone 的前叉、后悬挂、转向与链条传动。"
+      content="在浏览器中拆解山地车运动。交互控制 S-Works Enduro、Trek Slash 与 Sandstone 的前叉、后悬挂、转向与链条传动。"
     />
     <link rel="icon" href="mark.svg" />
     <link rel="stylesheet" href="style.css" />
@@ -25,6 +25,9 @@
         </button>
         <button data-bike="sandstone" aria-pressed="false">
           <i></i>Sandstone
+        </button>
+        <button data-bike="slash" aria-pressed="false">
+          <i></i>Trek Slash
         </button>
       </nav>
       <div class="links">
@@ -51,6 +54,10 @@
         <div id="caption">
           <h1 id="title">S-WORKS ENDURO</h1>
           <div id="specs">29″ / 29″ <b></b> 六连杆悬挂 <b></b> 30T × 36T</div>
+          <div id="slashLinks" hidden>
+            <a href="#slash-idler" id="variant">试用小导轮</a>
+            <a href="slash.html" target="_blank" rel="noopener">后轴轨迹与回击 ↗</a>
+          </div>
         </div>
         <div id="load" role="status">
           <span></span><strong>正在加载三维模型…</strong
