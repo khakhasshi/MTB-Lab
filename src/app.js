@@ -348,6 +348,7 @@ function resize() {
 }
 function targetPoint(kind) {
   const v = V(...presets[kind].slice(0, 3));
+  if (kind === "rear" && model.startsWith("stumpjumper")) v.set(40, -34, 231);
   if (kind !== "all" && bike) v.applyMatrix4(bike.root.matrixWorld);
   return v;
 }
@@ -505,17 +506,19 @@ async function select(key) {
   dirty = true;
   const big = key === "enduro", slash = key.startsWith("slash");
   const idler = key.endsWith("-idler");
-  const base = key.split("-")[0], nomad = base === "nomad";
+  const base = key.split("-")[0], nomad = base === "nomad", stumpy = base === "stumpjumper";
   $("#analysis").href = base + ".html";
-  $("#studyLinks").hidden = !slash && !nomad;
+  $("#studyLinks").hidden = !slash && !nomad && !stumpy;
   $("#variant").href = "#" + base + (idler ? "" : "-idler");
   $("#variant").textContent = idler ? "切回原车" : "试用小导轮";
   model = key;
   $$("[data-bike]").forEach((b) =>
     b.setAttribute("aria-pressed", b.dataset.bike === base),
   );
-  $("#title").textContent = nomad ? (idler ? "NOMAD · IDLER" : "NOMAD 90") : idler ? "SLASH · IDLER" : slash ? "TREK SLASH" : big ? "S-WORKS ENDURO" : "SANDSTONE";
-  $("#specs").innerHTML = nomad
+  $("#title").textContent = stumpy ? (idler ? "STUMPJUMPER · IDLER" : "STUMPJUMPER 15") : nomad ? (idler ? "NOMAD · IDLER" : "NOMAD 90") : idler ? "SLASH · IDLER" : slash ? "TREK SLASH" : big ? "S-WORKS ENDURO" : "SANDSTONE";
+  $("#specs").innerHTML = stumpy
+    ? "29″ / 29″ <b></b> FSR 四连杆 <b></b> 32T × 28T"
+    : nomad
     ? "29″ / 27.5″ <b></b> VPP 双短连杆 <b></b> 32T × 28T"
     : slash
     ? "29″ / 29″ <b></b> ABP 四连杆 <b></b> 30T × 28T"
@@ -524,9 +527,9 @@ async function select(key) {
     : "29″ / 27.5″ <b></b> 单转点悬挂 <b></b> 30T × 28T";
   $("#source").href =
     "https://github.com/khakhasshi/" +
-    (nomad ? "Nomad" : slash ? "Slash" : big ? "Enduro" : "Sandstone") +
+    (stumpy ? "Stumpjumper" : nomad ? "Nomad" : slash ? "Slash" : big ? "Enduro" : "Sandstone") +
     "/releases/latest";
-  setup(big || slash || nomad ? 170 : 135, slash ? 160 : big || nomad ? 170 : 100);
+  setup(stumpy ? 150 : big || slash || nomad ? 170 : 135, stumpy ? 145 : slash ? 160 : big || nomad ? 170 : 100);
   drawUI();
   load.hidden = false;
   $("#load span").hidden = false;
@@ -618,7 +621,7 @@ resize();
 shot("all", true);
 function fromHash() {
   const key = location.hash.slice(1);
-  const next = ["sandstone", "slash", "slash-idler", "nomad", "nomad-idler"].includes(key) ? key : "enduro";
+  const next = ["sandstone", "slash", "slash-idler", "nomad", "nomad-idler", "stumpjumper", "stumpjumper-idler"].includes(key) ? key : "enduro";
   if (model !== next) select(next);
 }
 window.addEventListener("hashchange", fromHash);

@@ -4,7 +4,7 @@ from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
 if '--' not in sys.argv:
     exe=os.getenv('BLENDER') or shutil.which('blender') or '/Applications/Blender.app/Contents/MacOS/Blender'
-    for scene in ['Enduro/SWorks_Enduro.blend','Sandstone/Sandstone_Rig.blend','Slash/Slash_Rig.blend','Slash/Slash_Idler.blend','Nomad/Nomad_Rig.blend','Nomad/Nomad_Idler.blend']:
+    for scene in ['Enduro/SWorks_Enduro.blend','Sandstone/Sandstone_Rig.blend','Slash/Slash_Rig.blend','Slash/Slash_Idler.blend','Nomad/Nomad_Rig.blend','Nomad/Nomad_Idler.blend','Stumpjumper/Stumpjumper_Rig.blend','Stumpjumper/Stumpjumper_Idler.blend']:
         subprocess.run([exe,'-b','--factory-startup','--disable-autoexec',ROOT.parent/scene,
             '--python-exit-code','1','-P',__file__,'--'],check=True)
     subprocess.run(['node','tools/pack.mjs'],cwd=ROOT,check=True)
@@ -41,7 +41,9 @@ masters=['Inner plate','Outer plate','Quick link']
 data=dict(nodes=nodes,teeth=M.teeth,radii=M.radii,lateral=M.lateral,sense=M.sense,count=M.N,
     axis=list(obj('STEER ').rotation_axis_angle[1:]),fork=135 if key=='sandstone' else 170,
     rear=170 if enduro or key.startswith("nomad") else 160 if key.startswith('slash') else 100,meshes=[],rows=[],cables=[])
-if key.startswith(('slash','nomad')):data['order']=M.order
+if key.startswith(('slash','nomad','stumpjumper')):data['order']=M.order
+if key.startswith('stumpjumper'):
+    data.update(frontRadius=373,rearRadius=373,wheelbase=1244,lean=0.1853398,fork=150,rear=145)
 if key.startswith('nomad'):
     data.update(frontRadius=373,rearRadius=354,wheelbase=1270.142118,lean=0.19909248)
 dg=bpy.context.evaluated_depsgraph_get()
