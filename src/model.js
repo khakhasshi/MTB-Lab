@@ -50,7 +50,8 @@ const paint = new T.ShaderMaterial({
     }`,
 });
 async function readModel(key) {
-  const file = await fetch("./models/" + key + ".bin");
+  const version = key.startsWith("nomad") ? "?v=1.0.1" : "";
+  const file = await fetch("./models/" + key + ".bin" + version);
   if (!file.ok) throw new Error("Model HTTP " + file.status);
   const [raw] = await Promise.all([
     new Response(

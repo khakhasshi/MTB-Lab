@@ -19,7 +19,8 @@ for (const key of ["enduro", "sandstone", "slash", "slash-idler", "nomad", "noma
     };
     const v = read(".v", Float32Array),
       original = read(".i", Uint32Array);
-    const detailed = ["Headset", "Slider", "Air can", "Piston"].includes(node);
+    const preciseLinks = key.startsWith("nomad") && ["Pitch", "Chainstays", "Seatstays", "Rocker"].includes(node);
+    const detailed = preciseLinks || ["Headset", "Slider", "Air can", "Piston"].includes(node);
     const target =
       3 * Math.floor((original.length / 3) * (detailed ? 0.4 : 0.18));
     const [idx] = simplify.simplify(
@@ -27,7 +28,7 @@ for (const key of ["enduro", "sandstone", "slash", "slash-idler", "nomad", "noma
       v,
       11,
       target,
-      detailed ? 0.08 : 0.32,
+      preciseLinks ? 0.04 : detailed ? 0.08 : 0.32,
       ["ErrorAbsolute", "Permissive"],
     );
     const [map, n] = encoder.reorderMesh(idx, true, true);

@@ -15,7 +15,7 @@
 | [S-Works Enduro](https://github.com/khakhasshi/Enduro/tree/v1.0.0) | 170 mm | 170 mm | 60 mm | 30T / 36T | 120 |
 | [Sandstone 原版](https://github.com/khakhasshi/Sandstone/tree/v1.0.0) | 135 mm | 100 mm | 32.04 mm | 30T / 28T | 126 |
 | [Trek Slash](https://github.com/khakhasshi/Slash/tree/v1.0.0) | 170 mm | 160 mm | 62.5 mm | 30T / 28T | 122 |
-| [Santa Cruz Nomad 90](https://github.com/khakhasshi/Nomad/tree/v1.0.0) | 170 mm | 170 mm | 65 mm | 32T / 28T | 124（导轮版 126） |
+| [Santa Cruz Nomad 90](https://github.com/khakhasshi/Nomad/tree/v1.0.1) | 170 mm | 170 mm | 65 mm | 32T / 28T | 124（导轮版 126） |
 | [Specialized Stumpjumper 15](https://github.com/khakhasshi/Stumpjumper/tree/v1.0.0) | 150 mm | 145 mm | 55 mm | 32T / 28T | 122（导轮版 124） |
 
 - 可独立调整前后行程，或用「联动」按相同比例压缩。前叉内管与叉肩固定，外管和前轮同步滑动。
@@ -37,7 +37,7 @@ Open [localhost](http://localhost:8080). GitHub Actions runs the same tests on m
 
 ## Export and validation
 
-To regenerate the packaged geometry, place the Enduro, Slash, Stumpjumper, Nomad and Sandstone v1.0.0 repositories next to this repository. Set BLENDER to the Blender 5.2 executable if it is not on PATH. Copy Stumpjumper/Stumpjumper.html to public/stumpjumper.html. Copy Slash/Slash.html and Nomad/Nomad.html to public/slash.html and public/nomad.html respectively when updating the comparison. Run `npm run export` and then repeat the test and build commands. The original scenes are read-only inputs.
+To regenerate the packaged geometry, place the Enduro, Slash, Stumpjumper and Sandstone v1.0.0, plus Nomad v1.0.1 repositories next to this repository. Set BLENDER to the Blender 5.2 executable if it is not on PATH. Copy Stumpjumper/Stumpjumper.html to public/stumpjumper.html. Copy Slash/Slash.html and Nomad/Nomad.html to public/slash.html and public/nomad.html respectively when updating the comparison. Run `npm run export` and then repeat the test and build commands. The original scenes are read-only inputs.
 
 The exporter evaluates Blender meshes in joint-local coordinates, samples the rear linkage at 1 mm intervals and stores cable paths and sprocket tangent data. The packer simplifies surfaces, quantizes positions to 1/32 mm, then applies meshoptimizer and gzip compression. The viewer interpolates linkage data, solves steering and chassis pitch, and positions individual chain links around the changing drivetrain path.
 

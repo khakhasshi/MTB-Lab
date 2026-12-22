@@ -6,7 +6,7 @@ Original models by khakhasshi · CC BY 4.0 · https://creativecommons.org/licens
 https://github.com/khakhasshi/Enduro/tree/v1.0.0
 https://github.com/khakhasshi/Sandstone/tree/v1.0.0
 https://github.com/khakhasshi/Slash/tree/v1.0.0
-https://github.com/khakhasshi/Nomad/tree/v1.0.0
+https://github.com/khakhasshi/Nomad/tree/v1.0.1
 https://github.com/khakhasshi/Stumpjumper/tree/v1.0.0
 Modifications: evaluated and simplified meshes, quantized geometry, motion samples,
 reconstructed cable profiles, instanced chains and interactive web rendering.
