@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,viewport-fit=cover"
+    />
+    <title>MTB LAB · 山地车运动实验室</title>
+    <meta
+      name="description"
+      content="在浏览器中拆解山地车运动。交互控制 S-Works Enduro 与 Sandstone 的前叉、后悬挂、转向与链条传动。"
+    />
+    <link rel="icon" href="mark.svg" />
+    <link rel="stylesheet" href="style.css" />
+    <link rel="preload" href="display.woff2" as="font" crossorigin />
+    <link rel="preload" href="inter.woff2" as="font" crossorigin />
+  </head>
+  <body>
+    <header>
+      <div class="brand"><img src="mark.svg" alt="" />MTB LAB</div>
+      <nav aria-label="选择车型" id="models" class="seg">
+        <button data-bike="enduro" aria-pressed="true">
+          <i></i>S-Works Enduro
+        </button>
+        <button data-bike="sandstone" aria-pressed="false">
+          <i></i>Sandstone
+        </button>
+      </nav>
+      <div class="links">
+        <button id="help">
+          <i data-icon="CircleHelp"></i><span>操作指南</span>
+        </button>
+        <a
+          href="https://github.com/khakhasshi/MTB-Lab"
+          target="_blank"
+          rel="noopener"
+          aria-label="GitHub 项目"
+          ><i data-icon="Github"></i><span>GitHub</span
+          ><i data-icon="ArrowUpRight"></i
+        ></a>
+      </div>
+    </header>
+    <main>
+      <section id="stage" aria-label="三维模型">
+        <canvas
+          id="canvas"
+          tabindex="0"
+          aria-label="三维自行车，拖动旋转，滚轮缩放，方向键旋转"
+        ></canvas>
+        <div id="caption">
+          <h1 id="title">S-WORKS ENDURO</h1>
+          <div id="specs">29″ / 29″ <b></b> 六连杆悬挂 <b></b> 30T × 36T</div>
+        </div>
+        <div id="load" role="status">
+          <span></span><strong>正在加载三维模型…</strong
+          ><button hidden>重试</button>
+        </div>
+        <div id="spots">
+          <button data-view="fork" title="查看前叉" aria-label="查看前叉">
+            <i data-icon="Plus"></i>
+          </button>
+          <button data-view="rear" title="查看后悬挂" aria-label="查看后悬挂">
+            <i data-icon="Plus"></i>
+          </button>
+          <button data-view="drive" title="查看传动" aria-label="查看传动">
+            <i data-icon="Plus"></i>
+          </button>
+        </div>
+        <div class="toolset">
+          <div class="tools">
+            <button id="zoomIn" title="放大" aria-label="放大">
+              <i data-icon="Plus"></i>
+            </button>
+            <button id="zoomOut" title="缩小" aria-label="缩小">
+              <i data-icon="Minus"></i>
+            </button>
+            <button id="center" title="恢复视角" aria-label="恢复视角">
+              <i data-icon="Scan"></i>
+            </button>
+          </div>
+          <button
+            id="pin"
+            aria-pressed="true"
+            title="显示或隐藏部件标记"
+            aria-label="部件标记"
+          >
+            <i data-icon="Locate"></i>
+          </button>
+          <button id="full" title="放大视窗" aria-label="放大视窗">
+            <i data-icon="Maximize2"></i>
+          </button>
+        </div>
+        <div id="views" role="group" aria-label="镜头">
+          <button data-view="all" aria-pressed="true">
+            <i data-icon="Bike"></i>整车
+          </button>
+          <button data-view="fork"><i data-icon="fork"></i>前叉</button>
+          <button data-view="rear"><i data-icon="shock"></i>后悬挂</button>
+          <button data-view="drive"><i data-icon="Disc3"></i>传动</button>
+        </div>
+        <div id="tip">
+          <i data-icon="Rotate3d"></i
+          >拖动旋转<span>·</span>滚轮缩放<span>·</span>右键平移
+        </div>
+      </section>
+      <aside id="controls">
+        <div class="panel-head">
+          <h2><i data-icon="SlidersHorizontal"></i>机械控制</h2>
+          <button id="reset"><i data-icon="RotateCcw"></i>重置</button>
+        </div>
+        <div class="control-group" id="suspension">
+          <div class="section-title">
+            <h3>悬挂系统</h3>
+            <button
+              id="sync"
+              aria-pressed="false"
+              title="按相同行程比例联动前后避震"
+            >
+              <i data-icon="Link2"></i>联动
+            </button>
+          </div>
+          <div id="fork"></div>
+          <div id="rear"></div>
+          <div class="measure">
+            <span><i data-icon="shock"></i>后胆压缩</span
+            ><strong id="stroke">0.0 mm</strong>
+          </div>
+        </div>
+        <div class="control-group"><div id="turn"></div></div>
+        <div class="control-group">
+          <div class="section-title">
+            <h3>传动系统</h3>
+            <button type="button" id="step" title="曲柄向前转动 30°">
+              <i data-icon="RotateCw"></i>步进 30°
+            </button>
+          </div>
+          <div class="seg" id="driveMode" role="group" aria-label="传动模式">
+            <button data-mode="stop" aria-pressed="true">
+              <i data-icon="Pause"></i>静止
+            </button>
+            <button data-mode="pedal"><i data-icon="Bike"></i>踩踏</button>
+            <button data-mode="coast"><i data-icon="Wind"></i>滑行</button>
+          </div>
+          <div id="rpm"></div>
+        </div>
+        <button id="play">
+          <i data-icon="Play"></i><span>播放联动演示</span>
+        </button>
+        <a
+          id="source"
+          href="https://github.com/khakhasshi/Enduro"
+          target="_blank"
+          rel="noopener"
+          ><i data-icon="Box"></i>获取 Blender 工程<i
+            data-icon="ArrowUpRight"
+          ></i
+        ></a>
+      </aside>
+    </main>
+    <dialog id="guide">
+      <form method="dialog">
+        <button title="关闭"><i data-icon="X"></i></button>
+      </form>
+      <h2>操作指南</h2>
+      <h4>视角与部件</h4>
+      <p>
+        拖动旋转，滚轮或双指缩放，右键拖动或双指移动来平移。点橙色标记查看部件，双击模型恢复整车视角。按
+        Esc 退出大视窗。
+      </p>
+      <h4>前后避震</h4>
+      <p>
+        前叉读数沿管轴测量，后轮读数表示后轴相对车架上移的距离。开启「联动」后，前后悬挂会以相同的行程百分比压缩。后胆读数由连杆位置计算。
+      </p>
+      <h4>踩踏与滑行</h4>
+      <p>
+        调节踏频即可开始踩踏。「步进」让曲柄前进 30°
+        后停下。滑行时曲柄停止，轮组按当前等效踏频继续转动。空格键可播放或暂停联动演示。
+      </p>
+      <p class="note">
+        模型基于照片重建，行程为运动学演示值。车轮原地滚动，转向不改变行进路径。
+      </p>
+      <a href="credits.txt" target="_blank">制作与许可 ↗</a>
+    </dialog>
+    <script type="module" src="app.js"></script>
+  </body>
+</html>
