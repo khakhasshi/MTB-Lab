@@ -8,6 +8,7 @@ https://github.com/khakhasshi/Sandstone/tree/v1.0.0
 https://github.com/khakhasshi/Slash/tree/v1.0.0
 https://github.com/khakhasshi/Nomad/tree/v1.0.1
 https://github.com/khakhasshi/Stumpjumper/tree/v1.0.0
+https://github.com/khakhasshi/MetaV5/tree/v1.0.0
 Modifications: evaluated and simplified meshes, quantized geometry, motion samples,
 reconstructed cable profiles, instanced chains and interactive web rendering.
 Third-party marks and logos excluded. Independent study, no brand affiliation.

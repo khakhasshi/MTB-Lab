@@ -6,7 +6,7 @@ import {
 } from "meshoptimizer";
 await Promise.all([encoder.ready, simplify.ready]);
 fs.mkdirSync("public/models", { recursive: true });
-for (const key of ["enduro", "sandstone", "slash", "slash-idler", "nomad", "nomad-idler", "stumpjumper", "stumpjumper-idler"]) {
+for (const key of ["enduro", "sandstone", "slash", "slash-idler", "nomad", "nomad-idler", "stumpjumper", "stumpjumper-idler", "metav5", "metav5-idler"]) {
   if (process.argv[2] && process.argv[2] !== key) continue;
   const dir = ".work/" + key + "/";
   const rig = JSON.parse(fs.readFileSync(dir + "rig.json"));
