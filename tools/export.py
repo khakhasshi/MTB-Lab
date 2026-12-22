@@ -4,7 +4,7 @@ from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
 if '--' not in sys.argv:
     exe=os.getenv('BLENDER') or shutil.which('blender') or '/Applications/Blender.app/Contents/MacOS/Blender'
-    for scene in ['Enduro/SWorks_Enduro.blend','Sandstone/Sandstone_Rig.blend','Slash/Slash_Rig.blend','Slash/Slash_Idler.blend','Nomad/Nomad_Rig.blend','Nomad/Nomad_Idler.blend','Stumpjumper/Stumpjumper_Rig.blend','Stumpjumper/Stumpjumper_Idler.blend','MetaV5/MetaV5_Rig.blend','MetaV5/MetaV5_Idler.blend']:
+    for scene in ['Enduro/SWorks_Enduro.blend','Sandstone/Sandstone_Rig.blend','Slash/Slash_Rig.blend','Slash/Slash_Idler.blend','Nomad/Nomad_Rig.blend','Nomad/Nomad_Idler.blend','Stumpjumper/Stumpjumper_Rig.blend','Stumpjumper/Stumpjumper_Idler.blend','MetaV5/MetaV5_Rig.blend','MetaV5/MetaV5_Idler.blend','Intense951/Intense951_Rig.blend','Intense951/Intense951_Idler.blend']:
         subprocess.run([exe,'-b','--factory-startup','--disable-autoexec',ROOT.parent/scene,
             '--python-exit-code','1','-P',__file__,'--'],check=True)
     subprocess.run(['node','tools/pack.mjs'],cwd=ROOT,check=True)
@@ -41,7 +41,9 @@ masters=['Inner plate','Outer plate','Quick link']
 data=dict(nodes=nodes,teeth=M.teeth,radii=M.radii,lateral=M.lateral,sense=M.sense,count=M.N,
     axis=list(obj('STEER ').rotation_axis_angle[1:]),fork=135 if key=='sandstone' else 170,
     rear=170 if enduro or key.startswith("nomad") else 160 if key.startswith('slash') else 100,meshes=[],rows=[],cables=[])
-if key.startswith(('slash','nomad','stumpjumper','metav5')):data['order']=M.order
+if key.startswith(('slash','nomad','stumpjumper','metav5','intense951')):data['order']=M.order
+if key.startswith('intense951'):
+    data.update(frontRadius=373,rearRadius=373,wheelbase=1209,lean=0.17197049,fork=150,rear=140)
 if key.startswith('metav5'):
     data.update(frontRadius=373,rearRadius=373,wheelbase=1271,lean=0.1853398,fork=160,rear=150)
 if key.startswith('stumpjumper'):

@@ -350,6 +350,7 @@ function targetPoint(kind) {
   const v = V(...presets[kind].slice(0, 3));
   if (kind === "rear" && model.startsWith("stumpjumper")) v.set(40, -34, 231);
   if (kind === "rear" && model.startsWith("metav5")) v.set(55, -34, 228);
+  if (kind === "rear" && model.startsWith("intense951")) v.set(41, -34, 202);
   if (kind !== "all" && bike) v.applyMatrix4(bike.root.matrixWorld);
   return v;
 }
@@ -507,17 +508,19 @@ async function select(key) {
   dirty = true;
   const big = key === "enduro", slash = key.startsWith("slash");
   const idler = key.endsWith("-idler");
-  const base = key.split("-")[0], nomad = base === "nomad", stumpy = base === "stumpjumper", meta = base === "metav5";
+  const base = key.split("-")[0], nomad = base === "nomad", stumpy = base === "stumpjumper", meta = base === "metav5", intense = base === "intense951";
   $("#analysis").href = base + ".html";
-  $("#studyLinks").hidden = !slash && !nomad && !stumpy && !meta;
+  $("#studyLinks").hidden = !slash && !nomad && !stumpy && !meta && !intense;
   $("#variant").href = "#" + base + (idler ? "" : "-idler");
   $("#variant").textContent = idler ? "切回原车" : "试用小导轮";
   model = key;
   $$("[data-bike]").forEach((b) =>
     b.setAttribute("aria-pressed", b.dataset.bike === base),
   );
-  $("#title").textContent = meta ? (idler ? "META V5 · IDLER" : "META V5") : stumpy ? (idler ? "STUMPJUMPER · IDLER" : "STUMPJUMPER 15") : nomad ? (idler ? "NOMAD · IDLER" : "NOMAD 90") : idler ? "SLASH · IDLER" : slash ? "TREK SLASH" : big ? "S-WORKS ENDURO" : "SANDSTONE";
-  $("#specs").innerHTML = meta
+  $("#title").textContent = intense ? (idler ? "951 TRAIL · IDLER" : "INTENSE 951 TRAIL") : meta ? (idler ? "META V5 · IDLER" : "META V5") : stumpy ? (idler ? "STUMPJUMPER · IDLER" : "STUMPJUMPER 15") : nomad ? (idler ? "NOMAD · IDLER" : "NOMAD 90") : idler ? "SLASH · IDLER" : slash ? "TREK SLASH" : big ? "S-WORKS ENDURO" : "SANDSTONE";
+  $("#specs").innerHTML = intense
+    ? "29″ / 29″ <b></b> JS 双短连杆 <b></b> 32T × 28T"
+    : meta
     ? "29″ / 29″ <b></b> VCS 双短连杆 <b></b> 32T × 28T"
     : stumpy
     ? "29″ / 29″ <b></b> FSR 四连杆 <b></b> 32T × 28T"
@@ -530,9 +533,9 @@ async function select(key) {
     : "29″ / 27.5″ <b></b> 单转点悬挂 <b></b> 30T × 28T";
   $("#source").href =
     "https://github.com/khakhasshi/" +
-    (meta ? "MetaV5" : stumpy ? "Stumpjumper" : nomad ? "Nomad" : slash ? "Slash" : big ? "Enduro" : "Sandstone") +
+    (intense ? "Intense951" : meta ? "MetaV5" : stumpy ? "Stumpjumper" : nomad ? "Nomad" : slash ? "Slash" : big ? "Enduro" : "Sandstone") +
     "/releases/latest";
-  setup(meta ? 160 : stumpy ? 150 : big || slash || nomad ? 170 : 135, meta ? 150 : stumpy ? 145 : slash ? 160 : big || nomad ? 170 : 100);
+  setup(intense ? 150 : meta ? 160 : stumpy ? 150 : big || slash || nomad ? 170 : 135, intense ? 140 : meta ? 150 : stumpy ? 145 : slash ? 160 : big || nomad ? 170 : 100);
   drawUI();
   load.hidden = false;
   $("#load span").hidden = false;
@@ -624,7 +627,7 @@ resize();
 shot("all", true);
 function fromHash() {
   const key = location.hash.slice(1);
-  const next = ["sandstone", "slash", "slash-idler", "nomad", "nomad-idler", "stumpjumper", "stumpjumper-idler", "metav5", "metav5-idler"].includes(key) ? key : "enduro";
+  const next = ["sandstone", "slash", "slash-idler", "nomad", "nomad-idler", "stumpjumper", "stumpjumper-idler", "metav5", "metav5-idler", "intense951", "intense951-idler"].includes(key) ? key : "enduro";
   if (model !== next) select(next);
 }
 window.addEventListener("hashchange", fromHash);

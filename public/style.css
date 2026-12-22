@@ -891,7 +891,7 @@ body.expanded {
 #models button[data-bike="stumpjumper"] i {
   background: linear-gradient(140deg,#54e4a1,#179159);
 }
-@media (min-width: 901px) and (max-width: 1490px) {
+@media (min-width: 901px) and (max-width: 1590px) {
   #models button { padding-inline: 8px; font-size: 12px; gap: 6px; }
 }
 @media (max-width: 726px) {
@@ -901,7 +901,7 @@ body.expanded {
 #models button[data-bike="metav5"] i {
   background: linear-gradient(135deg,#efe5cb 52%,#ff601c 52%);
 }
-@media (max-width: 735px), (min-width: 901px) and (max-width: 1210px) {
+@media (max-width: 844px), (min-width: 901px) and (max-width: 1210px) {
   #models button span { display: none; }
   #models button[data-bike="stumpjumper"]::after { content: "SJ 15"; }
   #models button { padding-inline: 4px; gap: 3px; }
@@ -911,4 +911,13 @@ body.expanded {
   #models i { display: none; }
   #models button[data-bike="sandstone"] { flex: 1.4; }
   #models button[data-bike="stumpjumper"] { flex: .8; }
+}
+
+#models button[data-bike="intense951"] i {
+  background: linear-gradient(135deg,#b1b8ae 66%,#25282a 66%);
+}
+@media (max-width: 400px) {
+  #models button { font-size: clamp(9px, 2.55vw, 10px); gap: 0; padding-inline: 0; }
+  #models button:first-child { flex: 1; }
+  #models button[data-bike="stumpjumper"] { flex: .73; }
 }
